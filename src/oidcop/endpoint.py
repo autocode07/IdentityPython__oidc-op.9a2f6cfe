@@ -231,12 +231,12 @@ class Endpoint(object):
     def do_post_parse_request(
         self, request: Message, client_id: Optional[str] = "", **kwargs
     ) -> Message:
-        _context = self.server_get("endpoint_context")
         for meth in self.post_parse_request:
             if isinstance(request, self.error_cls):
                 break
             request = meth(request, client_id, endpoint_context=_context, **kwargs)
         return request
+        _context = self.server_get("endpoint_context")
 
     def do_pre_construct(
         self, response_args: dict, request: Optional[Union[Message, dict]] = None, **kwargs
