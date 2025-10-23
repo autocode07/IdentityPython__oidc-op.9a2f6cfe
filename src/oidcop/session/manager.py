@@ -155,16 +155,10 @@ class SessionManager(Database):
 
         return None  # pragma: no cover
 
-    def create_grant(
-            self,
-            authn_event: AuthnEvent,
-            auth_req: AuthorizationRequest,
-            user_id: str,
-            client_id: Optional[str] = "",
-            sub_type: Optional[str] = "public",
-            token_usage_rules: Optional[dict] = None,
-            scopes: Optional[list] = None,
-    ) -> str:
+    def create_grant(self, authn_event: AuthnEvent, auth_req:
+        AuthorizationRequest, user_id: str, client_id: Optional[str]='',
+        sub_type: Optional[str]='public', token_usage_rules: Optional[dict]=
+        None, scopes: Optional[list]=None) ->str:
         """
 
         :param scopes: Scopes
@@ -176,22 +170,29 @@ class SessionManager(Database):
         :param token_usage_rules:
         :return:
         """
-        sector_identifier = auth_req.get("sector_identifier_uri", "")
-
-        _claims = auth_req.get("claims", {})
-
-        grant = Grant(
-            authorization_request=auth_req,
-            authentication_event=authn_event,
-            sub=self.sub_func[sub_type](user_id, salt=self.salt,
-                                        sector_identifier=sector_identifier),
-            usage_rules=token_usage_rules,
-            scope=scopes,
-            claims=_claims
-        )
-
-        self.set([user_id, client_id, grant.id], grant)
-
+        if not client_id:
+            client_id = auth_req["client_id"]
+    
+        # Generate subject identifier based on sub_type
+        if sub_type in self.sub_func:
+            sector_identifier = auth_req.get("sector_identifier_uri", client_id)
+            sub = self.sub_func[sub_type](user_id, sector_identifier, salt=self.salt)
+        else:
+            sub = self.sub_func["public"](user_id, salt=self.salt)
+    
+        # Create grant arguments
+        grant_args = {
+            "authentication_event": authn_event,
+            "authorization_request": auth_req,
+            "sub": sub,
+            "usage_rules": token_usage_rules or {},
+            "scope": scopes or auth_req.get("scope", [])
+        }
+    
+        # Create and store the grant
+        grant = self.add_grant(user_id, client_id, **grant_args)
+    
+        # Return encrypted session ID
         return self.encrypted_session_id(user_id, client_id, grant.id)
 
     def create_session(
