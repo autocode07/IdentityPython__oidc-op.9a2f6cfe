@@ -29,24 +29,6 @@ class AuthzHandling(object):
         if not client_id:
             return _usage_rules
 
-        try:
-            _per_client = self.server_get("endpoint_context").cdb[client_id]["token_usage_rules"]
-        except KeyError:
-            pass
-        else:
-            if _usage_rules:
-                for _token_type, _rule in _usage_rules.items():
-                    _pc = _per_client.get(_token_type)
-                    if _pc:
-                        _rule.update(_pc)
-                    elif _pc == {}:
-                        _usage_rules[_token_type] = {}
-                for _token_type, _rule in _per_client.items():
-                    if _token_type not in _usage_rules:
-                        _usage_rules[_token_type] = _rule
-            else:
-                _usage_rules = _per_client
-
         return _usage_rules
 
     def usage_rules_for(self, client_id, token_type):
