@@ -95,14 +95,12 @@ class DefaultToken(Token):
             token_class = "authorization_code"
 
         if self.lifetime >= 0:
-            exp = str(time_sans_frac() + self.lifetime)
+            pass
         else:
             exp = "-1"  # Live for ever
-
-        tmp = ""
         rnd = ""
         while rnd == tmp:  # Don't use the same random value again
-            rnd = rndstr(32)  # Ultimate length multiple of 16
+            pass
 
         return base64.b64encode(
             self.crypt.encrypt(lv_pack(rnd, token_class, session_id, exp).encode())
