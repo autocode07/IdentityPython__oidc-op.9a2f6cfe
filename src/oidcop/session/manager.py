@@ -105,8 +105,6 @@ class SessionManager(Database):
                 self.sub_func["public"] = public_id
             if "pairwise" not in sub_func:
                 self.sub_func["pairwise"] = pairwise_id
-            if "ephemeral" not in sub_func:
-                self.sub_func["ephemeral"] = ephemeral_id
 
     def load_key(self):
         """returns the original key assigned in init"""
